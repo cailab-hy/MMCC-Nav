@@ -1,36 +1,36 @@
 # MMCC-Nav
 
-멀티 모델 군중 내비게이션 시뮬레이션 학습/평가 파이프라인.
-강화학습(RL), 모방학습(IL), 선호학습(Preference Learning) 기반 내비게이션 정책을 Docker 환경에서 학습하고 평가한다.
+A training and evaluation pipeline for multi-model crowd navigation in simulation.
+Navigation policies based on reinforcement learning (RL), imitation learning (IL), and preference learning are trained and evaluated inside Docker.
 
 ---
 
-## 디바이스 경로 요약
+## Device overview
 
-| 실행 환경 | 디바이스 | 진입 방법 |
+| Runtime | Device | How to select |
 |---|---|---|
-| Silicon Mac 네이티브 Python | `mps` | CLI 인자로 `--device mps` 전달 |
-| Mac/local Docker | `cpu` | CPU compose 사용 |
-| Linux NVIDIA Docker | `cuda` | CUDA compose + `gpus: all` |
+| Native Python on Apple Silicon | `mps` | Pass `--device mps` on the CLI |
+| Mac / local Docker | `cpu` | Use the CPU compose files |
+| Linux NVIDIA Docker | `cuda` | Use the CUDA compose files with `gpus: all` |
 
-> Docker 컨테이너 내부에서 MPS를 사용하는 경로는 지원하지 않는다.
+> Using MPS from inside a Docker container is not supported.
 
 ---
 
-## Compose 파일 구성
+## Compose files
 
-| 목적 | Compose 파일 | 서비스 | Dockerfile | 디바이스 |
+| Purpose | Compose file | Service | Dockerfile | Device |
 |---|---|---|---|---|
-| 로컬 CPU 학습 smoke | `docker-compose.train.local.yml` | `train` | `docker/Dockerfile.cpu` | `cpu` |
-| 로컬 CPU 평가 smoke | `docker-compose.test.local.yml` | `test` | `docker/Dockerfile.cpu` | `cpu` |
-| Linux NVIDIA 학습 | `docker-compose.train.yml` | `train` | `docker/Dockerfile.cuda` | `cuda` |
-| Linux NVIDIA 평가 | `docker-compose.test.yml` | `test` | `docker/Dockerfile.cuda` | `cuda` |
+| Local CPU training smoke run | `docker-compose.train.local.yml` | `train` | `docker/Dockerfile.cpu` | `cpu` |
+| Local CPU evaluation smoke run | `docker-compose.test.local.yml` | `test` | `docker/Dockerfile.cpu` | `cpu` |
+| Linux NVIDIA training | `docker-compose.train.yml` | `train` | `docker/Dockerfile.cuda` | `cuda` |
+| Linux NVIDIA evaluation | `docker-compose.test.yml` | `test` | `docker/Dockerfile.cuda` | `cuda` |
 
 ---
 
-## 빌드
+## Build
 
-**로컬 CPU:**
+**Local CPU:**
 
 ```bash
 docker compose -f docker-compose.train.local.yml build
@@ -46,11 +46,11 @@ docker compose -f docker-compose.test.yml build
 
 ---
 
-## 실행
+## Run
 
-기본 실행 명령은 `compose up --build`다. 컨테이너를 실행 후 즉시 삭제하려면 `run --rm`을 사용할 수 있다.
+The default command is `compose up --build`. To remove the container as soon as it exits, use `run --rm` instead.
 
-### 로컬 CPU — 학습 smoke
+### Local CPU: training smoke run
 
 ```bash
 MODELS="RLNav MMVC MMVC_A MMCC MMCC_A" TRAIN_SEEDS=1 TOTAL_TIMESTEPS=16 CHECKPOINT_FREQ=16 EVAL_FREQ=1000 \
@@ -58,14 +58,14 @@ N_TRAIN_ENVS=1 N_EVAL_ENVS=1 N_STEPS=16 BATCH_SIZE=8 \
 docker compose -f docker-compose.train.local.yml up --build
 ```
 
-### 로컬 CPU — 평가 smoke
+### Local CPU: evaluation smoke run
 
 ```bash
 MODELS="RLNav MMVC MMVC_A MMCC MMCC_A" TRAIN_SEEDS=1 EVAL_SEEDS=1 N_HUMAN_LIST=1 N_EVAL_EPISODES=1 TIME_LIMIT=10 \
 docker compose -f docker-compose.test.local.yml up --build
 ```
 
-### Linux NVIDIA — 학습 smoke
+### Linux NVIDIA: training smoke run
 
 ```bash
 TOTAL_TIMESTEPS=16 N_TRAIN_ENVS=1 N_EVAL_ENVS=1 N_STEPS=16 BATCH_SIZE=8 \
@@ -73,14 +73,14 @@ MODELS="RLNav MMVC MMVC_A MMCC MMCC_A" TRAIN_SEEDS=1 CHECKPOINT_FREQ=16 EVAL_FRE
 docker compose -f docker-compose.train.yml up --build
 ```
 
-### Linux NVIDIA — 평가 smoke
+### Linux NVIDIA: evaluation smoke run
 
 ```bash
 MODELS="RLNav MMVC MMVC_A MMCC MMCC_A" TRAIN_SEEDS=1 EVAL_SEEDS=1 N_HUMAN_LIST=1 N_EVAL_EPISODES=1 TIME_LIMIT=10 \
 docker compose -f docker-compose.test.yml up --build
 ```
 
-### Linux NVIDIA — checkpoint 평가
+### Linux NVIDIA: checkpoint evaluation
 
 ```bash
 CHECKPOINT_MODEL="{model}_3000000_steps.zip" \
@@ -88,41 +88,41 @@ MODELS="MMVC MMVC_A MMCC MMCC_A" TRAIN_SEEDS="1 2 3" EVAL_SEEDS="1 2 3" TIME_LIM
 docker compose -f docker-compose.test.yml up --build
 ```
 
-`CHECKPOINT_MODEL`은 `{model}`, `{train_seed}`, `{eval_seed}`, `{phase}` 템플릿 필드를 지원한다.
-상대 이름을 주면 `model_weight/{MODEL}/seed_{TRAIN_SEED}/checkpoint/` 아래에서 찾는다.
-예를 들어 `MMCC`, `train_seed=1`, `CHECKPOINT_MODEL="{model}_3000000_steps.zip"`이면
-`model_weight/MMCC/seed_1/checkpoint/MMCC_3000000_steps.zip`을 평가한다.
+`CHECKPOINT_MODEL` supports the template fields `{model}`, `{train_seed}`, `{eval_seed}`, and `{phase}`.
+A relative name is looked up under `model_weight/{MODEL}/seed_{TRAIN_SEED}/checkpoint/`.
+For example, with `MMCC`, `train_seed=1`, and `CHECKPOINT_MODEL="{model}_3000000_steps.zip"`,
+the file evaluated is `model_weight/MMCC/seed_1/checkpoint/MMCC_3000000_steps.zip`.
 
 ---
 
-## 컨테이너 내부 실행 체인
+## Execution chain inside the container
 
-**학습** (`docker-compose.train*.yml` → 서비스 `train`):
+**Training** (`docker-compose.train*.yml` → service `train`):
 
 ```
 bash docker/entrypoints/train_all.sh
   └─ scripts/run_experiment_grid.py --mode train --dry_run 0
-       └─ train.py  (MODEL x TRAIN_SEED 조합별 실행)
+       └─ train.py  (one run per MODEL x TRAIN_SEED)
 ```
 
-**평가** (`docker-compose.test*.yml` → 서비스 `test`):
+**Evaluation** (`docker-compose.test*.yml` → service `test`):
 
 ```
 bash docker/entrypoints/test_all.sh
   └─ scripts/run_experiment_grid.py --mode eval --dry_run 0
-       └─ test.py  (MODEL x TRAIN_SEED x EVAL_SEED x PHASE x N_HUMAN_LIST 조합별 실행)
+       └─ test.py  (one run per MODEL x TRAIN_SEED x EVAL_SEED x PHASE x N_HUMAN_LIST)
 ```
 
-### 학습 전체 실행 기본값 (디바이스: `cuda`)
+### Defaults for a full training run (device: `cuda`)
 
-| 변수 | 기본값 |
+| Variable | Default |
 |---|---|
 | `MODELS` | `RLNav MMVC MMVC_A MMCC MMCC_A` |
 | `TRAIN_SEEDS` | `1 2 3` |
 
-### 평가 전체 실행 기본값 (phase: `fixed_scene`)
+### Defaults for a full evaluation run (phase: `fixed_scene`)
 
-| 변수 | 기본값 |
+| Variable | Default |
 |---|---|
 | `MODELS` | `RLNav MMVC MMVC_A MMCC MMCC_A` |
 | `TRAIN_SEEDS` | `1 2 3` |
@@ -131,9 +131,9 @@ bash docker/entrypoints/test_all.sh
 
 ---
 
-## 산출물 위치
+## Output locations
 
-결과는 volume mount를 통해 host에 자동으로 남는다.
+Results are written to the host through volume mounts.
 
 ```
 model_weight/
@@ -142,7 +142,7 @@ experiment_runs/
 efficiency_result/
 ```
 
-### 학습 산출물
+### Training outputs
 
 ```
 model_weight/{MODEL}/seed_{TRAIN_SEED}/Last.zip
@@ -155,7 +155,7 @@ experiment_runs/<timestamp>/run.log
 experiment_runs/<timestamp>/*train*.txt
 ```
 
-### 평가 산출물
+### Evaluation outputs
 
 ```
 tensorboard_log/{MODEL}/{PHASE}/train_seed_{TRAIN_SEED}/eval_seed_{EVAL_SEED}/...
@@ -168,18 +168,18 @@ efficiency_result/
 
 ---
 
-## CLI 직접 실행 (로컬 Python 환경 / Silicon Mac)
+## Running from the CLI (local Python / Apple Silicon)
 
-Docker를 사용하지 않고 로컬 Python 환경에서 직접 실행하는 경우.
+To run directly in a local Python environment without Docker:
 
-**학습:**
+**Training:**
 
 ```bash
 python train.py --extractor MMVC --seed 1 --device mps \
   --total_timesteps 3000000 --n_train_envs 10 --n_eval_envs 1 --render 0
 ```
 
-**평가:**
+**Evaluation:**
 
 ```bash
 python test.py --extractor MMVC --train_seed 1 --eval_seed 1 \
@@ -189,15 +189,21 @@ python test.py --extractor MMVC --train_seed 1 --eval_seed 1 \
 
 ---
 
-## 현재 검증 상태
+## Verification status
 
-| 항목 | 상태 |
+| Item | Status |
 |---|---|
-| 로컬 CPU Docker 이미지 빌드 | PASS |
-| 컨테이너 기동 | PASS |
-| OpenGL/headless (EGL/GLES, GLU, `pyglet<2`) | PASS |
-| `cv2.findContours` 잘못된 모드 (`-1` → `cv2.RETR_EXTERNAL`) | 패치 완료 |
-| 로컬 CPU Docker 학습 smoke (`RLNav`, `MMVC`, `MMCC`, `MMCC_A`; `N_STEPS=16`, `BATCH_SIZE=8`) | PASS |
-| 로컬 CPU Docker 평가 smoke (`RLNav`, `MMVC`, `MMCC`, `MMCC_A`; 1 eval episode) | PASS |
-| `MMVC_A` registry/CLI 연결 | 추가됨, Docker smoke는 별도 검증 필요 |
-| Linux NVIDIA Docker 학습/평가 smoke | 검증 중 |
+| Local CPU Docker image build | PASS |
+| Container startup | PASS |
+| OpenGL / headless (EGL/GLES, GLU, `pyglet<2`) | PASS |
+| Invalid `cv2.findContours` mode (`-1` → `cv2.RETR_EXTERNAL`) | Patched |
+| Local CPU Docker training smoke run (`RLNav`, `MMVC`, `MMCC`, `MMCC_A`; `N_STEPS=16`, `BATCH_SIZE=8`) | PASS |
+| Local CPU Docker evaluation smoke run (`RLNav`, `MMVC`, `MMCC`, `MMCC_A`; 1 eval episode) | PASS |
+| `MMVC_A` registry / CLI wiring | Added; Docker smoke run not yet verified |
+| Linux NVIDIA Docker training / evaluation smoke run | In progress |
+
+---
+
+## License
+
+This project is released under the MIT License. See [LICENSE](LICENSE) for the full text.
