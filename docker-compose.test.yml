@@ -1,0 +1,26 @@
+services:
+  test:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.cuda
+    working_dir: /opt/crowdnav
+    command: ["bash", "docker/entrypoints/test_all.sh"]
+    gpus: all
+    environment:
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+      DEVICE: "${DEVICE:-cuda}"
+      MODELS: "${MODELS:-RLNav MMVC MMVC_A MMCC MMCC_A}"
+      TRAIN_SEEDS: "${TRAIN_SEEDS:-1 2 3}"
+      EVAL_SEEDS: "${EVAL_SEEDS:-1 2 3}"
+      N_HUMAN_LIST: "${N_HUMAN_LIST:-1 2 4 8}"
+      PHASES: "${PHASES:-fixed_scene}"
+      N_EVAL_EPISODES: "${N_EVAL_EPISODES:-25}"
+      TIME_LIMIT: "${TIME_LIMIT:-150}"
+      CHECKPOINT_MODEL: "${CHECKPOINT_MODEL:-}"
+    volumes:
+      - .:/workspace
+      - ./model_weight:/opt/crowdnav/model_weight:ro
+      - ./tensorboard_log:/opt/crowdnav/tensorboard_log
+      - ./experiment_runs:/opt/crowdnav/experiment_runs
+      - ./efficiency_result:/opt/crowdnav/efficiency_result

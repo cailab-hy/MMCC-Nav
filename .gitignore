@@ -1,0 +1,59 @@
+# Python cache / virtualenv
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+.venv/
+venv/
+env/
+
+# Build / packaging
+build/
+dist/
+site/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+*.so
+
+# IDE / OS
+.DS_Store
+.vscode/
+.idea/
+
+# Notebook / local scratch
+*.ipynb
+*.ini
+
+# Experiment artifacts
+model_weight/
+tensorboard_log/
+experiment_runs/
+efficiency_result/
+path_data/
+path_images/
+path_compare/
+path_compare_overlay/
+tblog_for_ijcas/
+
+# Output tables / reports
+*.csv
+*.tsv
+*.xlsx
+
+# Logs
+*.log
+
+# Docker / local build cache
+.docker/
+docker-cache/
+
+.venv-smoke/

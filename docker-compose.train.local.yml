@@ -1,0 +1,23 @@
+services:
+  train:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.cpu
+    working_dir: /opt/crowdnav
+    command: ["bash", "docker/entrypoints/train_all.sh"]
+    environment:
+      DEVICE: "${DEVICE:-cpu}"
+      MODELS: "${MODELS:-RLNav MMVC MMVC_A MMCC MMCC_A}"
+      TRAIN_SEEDS: "${TRAIN_SEEDS:-1 2 3}"
+      TOTAL_TIMESTEPS: "${TOTAL_TIMESTEPS:-50000}"
+      CHECKPOINT_FREQ: "${CHECKPOINT_FREQ:-10000}"
+      EVAL_FREQ: "${EVAL_FREQ:-10000}"
+      N_TRAIN_ENVS: "${N_TRAIN_ENVS:-1}"
+      N_EVAL_ENVS: "${N_EVAL_ENVS:-1}"
+      N_STEPS: "${N_STEPS:-512}"
+      BATCH_SIZE: "${BATCH_SIZE:-128}"
+    volumes:
+      - .:/workspace
+      - ./model_weight:/opt/crowdnav/model_weight
+      - ./tensorboard_log:/opt/crowdnav/tensorboard_log
+      - ./experiment_runs:/opt/crowdnav/experiment_runs

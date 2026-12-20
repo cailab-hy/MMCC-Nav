@@ -1,0 +1,23 @@
+services:
+  test:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.cpu
+    working_dir: /opt/crowdnav
+    command: ["bash", "docker/entrypoints/test_all.sh"]
+    environment:
+      DEVICE: "${DEVICE:-cpu}"
+      MODELS: "${MODELS:-RLNav MMVC MMVC_A MMCC MMCC_A}"
+      TRAIN_SEEDS: "${TRAIN_SEEDS:-1 2 3}"
+      EVAL_SEEDS: "${EVAL_SEEDS:-1}"
+      N_HUMAN_LIST: "${N_HUMAN_LIST:-1}"
+      PHASES: "${PHASES:-fixed_scene}"
+      N_EVAL_EPISODES: "${N_EVAL_EPISODES:-1}"
+      TIME_LIMIT: "${TIME_LIMIT:-10}"
+      CHECKPOINT_MODEL: "${CHECKPOINT_MODEL:-}"
+    volumes:
+      - .:/workspace
+      - ./model_weight:/opt/crowdnav/model_weight:ro
+      - ./tensorboard_log:/opt/crowdnav/tensorboard_log
+      - ./experiment_runs:/opt/crowdnav/experiment_runs
+      - ./efficiency_result:/opt/crowdnav/efficiency_result

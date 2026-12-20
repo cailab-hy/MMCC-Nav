@@ -1,0 +1,77 @@
+FROM python:3.10-slim-bookworm
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHONUNBUFFERED=1
+ENV PIP_NO_CACHE_DIR=1
+ENV MPLCONFIGDIR=/tmp/matplotlib
+ENV PYGLET_HEADLESS=1
+
+WORKDIR /opt/crowdnav
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    cmake \
+    git \
+    curl \
+    ca-certificates \
+    libegl1 \
+    libglu1-mesa \
+    libgl1 \
+    libglib2.0-0 \
+    libgles2 \
+    libsm6 \
+    libxext6 \
+    libxrender1 \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN python -m pip install --upgrade pip setuptools wheel
+
+RUN python -m pip install --no-cache-dir \
+    "Cython<3" \
+    numpy==1.23.4 \
+    torch==2.2.2 \
+    torchvision==0.17.2
+
+RUN python -m pip install --no-cache-dir \
+    gitpython \
+    pandas==2.0.3 \
+    gym==0.23.1 \
+    matplotlib \
+    scipy \
+    gymnasium==0.29.0 \
+    stable-baselines3==2.1.0 \
+    sb3-contrib==2.1.0 \
+    imitation==1.0.0 \
+    pygame==2.5.2 \
+    seaborn==0.8.1 \
+    tqdm==4.65.0 \
+    tensorboardX==2.1 \
+    protobuf==3.20 \
+    numba==0.58.1 \
+    omegaconf==2.3.0 \
+    hydra-core==1.2.0 \
+    pyastar2d \
+    shapely \
+    opencv-python-headless \
+    "pyglet<2" \
+    pillow==8.4.0 \
+    openpyxl \
+    pytest
+
+RUN python -m pip install --no-cache-dir --no-build-isolation \
+    git+https://github.com/danieldugas/Python-RVO2.git \
+    git+https://github.com/danieldugas/range_libc.git#subdirectory=pywrapper
+
+COPY . /opt/crowdnav
+
+RUN mkdir -p /opt/crowdnav/model_weight
+
+RUN python -m pip install --no-deps --no-build-isolation ".[test]"
+
+RUN python - <<'PY'
+import torch
+print(torch.__version__)
+print(torch.cuda.is_available())
+PY
+
+CMD ["bash"]
